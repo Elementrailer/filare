@@ -14,10 +14,16 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, List, Optional, Sequence
+from typing import TYPE_CHECKING, Iterable, List, Optional, Sequence
 
 import yaml
-from playwright.sync_api import Page, sync_playwright
+
+if TYPE_CHECKING:
+    # Playwright is an optional dependency (pip install 'filare[overlap]'); it is
+    # imported lazily inside main() so that merely importing this module — and
+    # therefore building the filare.tools package / resolving the
+    # filare-check-overlap entry point — does not require playwright.
+    from playwright.sync_api import Page
 
 from filare.errors import FilareToolsException, ViewportParseError
 
@@ -281,6 +287,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     report = {"files": []}
     any_errors = False
+
+    try:
+        from playwright.sync_api import sync_playwright
+    except ModuleNotFoundError as exc:  # optional dependency
+        raise SystemExit(
+            "filare-check-overlap requires Playwright. Install it with:\n"
+            "  pip install 'filare[overlap]' && playwright install chromium"
+        ) from exc
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
