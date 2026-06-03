@@ -52,6 +52,10 @@ filare-qty = "filare.cli:qty"
 filare-check-overlap = "filare.tools.text_overlap:main"
 
 [project.optional-dependencies]
+# Optional overlap-checking tool (filare-check-overlap). Playwright also needs
+# a separate browser download (`playwright install chromium`), so it stays out
+# of the hard runtime dependencies.
+overlap = ["playwright>=1.45.0"]
 dev = [
     "pytest>=8.3.0",
     "pytest-cov>=5.0.0",
