@@ -100,6 +100,12 @@ class SingleColor(BaseModel):
         html = self.html if self.html else "#000000"
         return ":".join([html] * padding_amount)
 
+    @property
+    def html_two_stop(self):
+        """A single colour is a plain (non-gradient) value; see
+        ``MultiColor.html_two_stop`` for the Graphviz 2-stop rationale."""
+        return self.html if self.html else "#000000"
+
     def __len__(self):
         return 1
 
@@ -204,6 +210,28 @@ class MultiColor(BaseModel):
         if len(self.html_padded_list) == 0:
             return "#FFFFFF"
         return ":".join(self.html_padded_list)
+
+    @property
+    def html_two_stop(self):
+        """Return at most TWO colour stops joined by ':' for a Graphviz gradient.
+
+        Graphviz cell ``bgcolor`` / edge ``color`` gradients only honour two
+        colour stops; any extras are silently dropped and emit
+        "Warning: More than 2 colors specified for a gradient". The old
+        ``html_padded`` produced a 3-stop ``c0:c1:c0`` string which tripped that
+        limit and erased the second colour (multi-colour wires rendered solid).
+
+        - 0 colours -> white fallback
+        - 1 colour  -> that single colour (no gradient)
+        - >=2       -> ``c0:c1`` (capped to the first two; any beyond the
+          second are intentionally dropped to stay within Graphviz's 2-stop
+          gradient limit)
+        """
+        if len(self.colors) == 0:
+            return "#FFFFFF"
+        if len(self.colors) == 1:
+            return self.colors[0].html
+        return f"{self.colors[0].html}:{self.colors[1].html}"
 
     @classmethod
     def _normalize_colors(cls, inp):

@@ -140,7 +140,10 @@ def test_gv_edge_wire_builds_ports(monkeypatch):
     color, left1, left2, right1, right2 = gv.gv_edge_wire(
         harness, cable, DummyConnection()
     )
-    assert "#000000" in color
+    # The edge carries the wire colour as a Graphviz gradient string. We no
+    # longer wrap wire edges in "#000000" bookends (that pushed multi-colour
+    # wires past Graphviz's 2-stop gradient limit and erased the 2nd colour).
+    assert color == "#ff0000"  # SingleColor("RD") -> plain (non-gradient) red
     assert "X1" in left1
     # wire parent is a Cable; the port includes cable designator implicitly
     assert "w1" in left2

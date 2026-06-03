@@ -120,8 +120,13 @@ def gv_edge_wire(
     if isinstance(connection, ConnectionModel):
         connection = connection.to_connection()
     if connection.via.color:
-        # check if it's an actual wire and not a shield
-        color = f"#000000:{connection.via.color.html_padded}:#000000"
+        # check if it's an actual wire and not a shield.
+        # Graphviz edge gradients honour at most two colour stops; the old
+        # "#000000:<padded>:#000000" form pushed multi-colour wires past that
+        # limit, dropping stops and erasing the second colour (rendered solid).
+        # Use a two-stop gradient and skip the black bookends so we never
+        # exceed two stops (single-colour wires stay a plain colour).
+        color = connection.via.color.html_two_stop
     else:  # it's a shield connection
         color = "#000000"
 
