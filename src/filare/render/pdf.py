@@ -3,8 +3,6 @@
 from pathlib import Path
 from typing import Any, List, Sequence, cast
 
-from weasyprint import HTML
-
 
 def generate_pdf_output(filename_list: Sequence[Path]):
     """Render a list of HTML files into a single PDF.
@@ -23,6 +21,12 @@ def generate_pdf_output(filename_list: Sequence[Path]):
     files: List[Path] = list(filename_list)
     if not files:
         return
+
+    # Imported lazily: WeasyPrint loads pango/cairo at import time, which is
+    # unavailable on SVG-only hosts (e.g. Jetson without the system libs).
+    # Keep generate_pdf_output importable without pulling in WeasyPrint until
+    # a PDF is actually rendered.
+    from weasyprint import HTML
     if len(files) == 1:
         output_path = files[0].with_suffix(".pdf")
     else:
