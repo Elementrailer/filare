@@ -49,6 +49,18 @@ Component = ComponentDC  # type: ignore
 Connector = ConnectorDC  # type: ignore
 
 
+def _bgcolor_is_unset(bgcolor) -> bool:
+    """True when a component has no usable background color.
+
+    The component dataclass coerces an unset ``bgcolor`` to ``SingleColor(html=None)``
+    rather than leaving it ``None``, so an ``is None`` check is not enough — also
+    treat a ``SingleColor`` whose resolved ``.html`` is falsy as unset.
+    """
+    if bgcolor is None:
+        return True
+    return not getattr(bgcolor, "html", None)
+
+
 @dataclass
 class Harness:
     metadata: Metadata
@@ -493,6 +505,13 @@ class Harness:
         set_dot_basics(dot, self.options)
 
         for connector in self.connectors.values():
+            # Per-type default background: a connector with no explicit bgcolor
+            # inherits options.bgcolor_connector (itself resolved to bgcolor_node,
+            # i.e. white, when unset — so this is backward-compatible). The dataclass
+            # coerces an unset bgcolor to SingleColor(html=None), so treat a None
+            # .html as "unset", not just a None object.
+            if _bgcolor_is_unset(getattr(connector, "bgcolor", None)):
+                connector.bgcolor = getattr(self.options, "bgcolor_connector", None)
             template_html = gv_node_connector(connector)
             dot.node(
                 connector.designator,
@@ -516,6 +535,10 @@ class Harness:
             colors.padding_amount = 1
 
         for cable in self.cables.values():
+            # Per-type default background: a cable with no explicit bgcolor
+            # inherits options.bgcolor_cable (white when unset — backward-compatible).
+            if _bgcolor_is_unset(getattr(cable, "bgcolor", None)):
+                cable.bgcolor = getattr(self.options, "bgcolor_cable", None)
             template_html = gv_node_cable(cable)
             style = "filled,dashed" if cable.category == "bundle" else "filled"
             dot.node(
