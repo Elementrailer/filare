@@ -1,9 +1,10 @@
 <!-- Component definition Table !-->
-<table border="0" cellborder="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+{% set _bg = component.bgcolor.html if (component.bgcolor is defined and component.bgcolor and component.bgcolor.html) else '#FFFFFF' %}
+<table border="0" cellborder="0" cellspacing="0" cellpadding="0" bgcolor="{{ _bg }}">
   <!-- Header !-->
   <tr>
     <td>
-      <table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="{{ _bg }}">
         <tr>
           <td colspan="2"> <b> {{ component.designator }} </b> </td>
           {% block header_extra_col %} {% endblock %}
