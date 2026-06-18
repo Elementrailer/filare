@@ -155,17 +155,25 @@ def _apply_document_to_harness(
         ]
         for field in color_fields:
             value = options_data.get(field)
-            if isinstance(value, dict):
-                try:
-                    options_data[field] = SingleColor(**value)
-                except Exception as exc:
-                    logging.warning(
-                        "Document options %s=%r is invalid; ignoring override. "
-                        "Use a valid SingleColor mapping to customize backgrounds. error=%s",
-                        field,
-                        value,
-                        exc,
-                    )
+            # Coerce to SingleColor here because options are applied via
+            # model_copy(update=...) below, which bypasses field validators. Handle
+            # both mapping form ({html: ...}) and the common scalar form ("#E6F0FF"
+            # / "BU"). Without this, a string bgcolor silently stays a str and the
+            # template's `.html` access yields nothing (background never paints).
+            if value is None or isinstance(value, SingleColor):
+                continue
+            try:
+                options_data[field] = (
+                    SingleColor(**value) if isinstance(value, dict) else SingleColor(value)
+                )
+            except Exception as exc:
+                logging.warning(
+                    "Document options %s=%r is invalid; ignoring override. "
+                    "Use a valid SingleColor value to customize backgrounds. error=%s",
+                    field,
+                    value,
+                    exc,
+                )
         int_fields = [
             "bom_rows",
             "titleblock_rows",
