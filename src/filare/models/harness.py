@@ -30,7 +30,6 @@ from filare.render.graphviz import (
 )
 from filare.render.html import generate_html_output
 from filare.render.imported_svg import prepare_imported_svg
-from filare.render.pdf import generate_pdf_output
 from filare.render.templates import get_template  # for compatibility with tests
 from filare.settings import settings
 
@@ -633,6 +632,7 @@ class Harness:
                 rendered,
             )
         if "pdf" in fmt_list:
+            from filare.render.pdf import generate_pdf_output
             generate_pdf_output([filename_path])
         if "html" in fmt_list and "svg" not in fmt_list:
             filename_path.with_suffix(".svg").unlink()
