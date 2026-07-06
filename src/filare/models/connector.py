@@ -220,6 +220,8 @@ class ConnectorModel(GraphicalComponentModel):
     style: Optional[str] = None
     images: List[str] = Field(default_factory=list)
     hide_disconnected_pins: bool = False
+    signals: Optional[Union[List[Any], Dict[Any, Any]]] = None
+    contacts: Optional[Union[str, List[Any], Dict[Any, Any]]] = None
 
     @model_validator(mode="before")
     def _normalize_pincount(cls, values: Dict[str, Any]) -> Dict[str, Any]:
@@ -305,6 +307,8 @@ class ConnectorModel(GraphicalComponentModel):
             show_pincount=self.show_pincount,
             show_name=self.show_name,
             hide_disconnected_pins=self.hide_disconnected_pins,
+            signals=self.signals,
+            contacts=self.contacts,
             additional_components=additional_components,
         )
 
