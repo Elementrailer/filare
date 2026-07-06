@@ -1,5 +1,3 @@
-import pytest
-
 from filare.models.graph.gauge import GaugeValue
 from filare.models.numbers import NumberAndUnit
 

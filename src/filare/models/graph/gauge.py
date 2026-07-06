@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel
 
@@ -17,7 +17,7 @@ class GaugeValue(BaseModel):
     """A wire gauge normalized to either mm2 or AWG, comparable via mm2."""
 
     value: float
-    unit: str  # "mm2" or "AWG"
+    unit: Literal["mm2", "AWG"]
 
     @classmethod
     def from_any(cls, inp: Any, default_unit: str = "mm2") -> Optional["GaugeValue"]:
