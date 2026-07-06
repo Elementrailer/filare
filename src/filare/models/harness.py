@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence, Union
 from graphviz import Graph
 
 from filare import APP_NAME, APP_URL, __version__
-from filare.errors import BomEntryHashError
+from filare.errors import BomEntryHashError, FilareRenderException
 from filare.models import colors
 from filare.models.bom import BomContent, BomEntry, BomEntryBase, BomRenderOptions
 from filare.models.cable import CableModel
@@ -30,6 +30,17 @@ from filare.render.graphviz import (
 )
 from filare.render.html import generate_html_output
 from filare.render.imported_svg import prepare_imported_svg
+
+try:  # WeasyPrint needs system libs (pango/gobject); keep PDF optional
+    from filare.render.pdf import generate_pdf_output
+except (ImportError, OSError):  # pragma: no cover
+
+    def generate_pdf_output(*args, **kwargs):
+        raise FilareRenderException(
+            "PDF output requires WeasyPrint and its system libraries"
+        )
+
+
 from filare.render.templates import get_template  # for compatibility with tests
 from filare.settings import settings
 
@@ -632,7 +643,6 @@ class Harness:
                 rendered,
             )
         if "pdf" in fmt_list:
-            from filare.render.pdf import generate_pdf_output
             generate_pdf_output([filename_path])
         if "html" in fmt_list and "svg" not in fmt_list:
             filename_path.with_suffix(".svg").unlink()
