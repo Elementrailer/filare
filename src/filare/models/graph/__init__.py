@@ -11,6 +11,7 @@ from .document import (
 )
 from .gauge import GaugeValue
 from .ids import connector_id, device_id, net_id, pin_id, wire_id
+from .nets import derive_nets
 from .parts import ContactPart
 
 __all__ = [
@@ -24,6 +25,7 @@ __all__ = [
     "PinNode",
     "WireEdge",
     "connector_id",
+    "derive_nets",
     "device_id",
     "net_id",
     "pin_id",
