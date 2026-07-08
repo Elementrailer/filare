@@ -1,6 +1,21 @@
 from pathlib import Path
+from unittest import mock
 
 import pytest
+
+# Mock weasyprint to avoid DYLD/system dependency issues on macOS
+sys_modules_patcher = mock.patch.dict(
+    "sys.modules",
+    {
+        "weasyprint": mock.MagicMock(),
+        "weasyprint.css": mock.MagicMock(),
+        "weasyprint.text": mock.MagicMock(),
+        "weasyprint.text.fonts": mock.MagicMock(),
+        "weasyprint.text.constants": mock.MagicMock(),
+        "weasyprint.text.ffi": mock.MagicMock(),
+    },
+)
+sys_modules_patcher.start()
 
 from tests.fixtures.models import *  # noqa: F401,F403
 

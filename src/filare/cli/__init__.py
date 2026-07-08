@@ -11,12 +11,14 @@ import filare.cli.render as _render  # noqa: F401
 import filare.cli.examples as _examples  # noqa: F401
 import filare.cli.check as _check  # noqa: F401
 import filare.cli.trace as _trace  # noqa: F401
+import filare.cli.graph as _graph  # noqa: F401
 from filare.cli.main import (
     app,
     check,
     cli,
     drawio,
     examples,
+    graph,
     interface,
     interface_config,
     metadata,
@@ -33,6 +35,7 @@ __all__ = [
     "cli",
     "drawio",
     "examples",
+    "graph",
     "interface",
     "interface_config",
     "metadata",
