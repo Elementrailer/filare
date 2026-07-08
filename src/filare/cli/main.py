@@ -16,6 +16,7 @@ import filare.cli.metadata as metadata_module
 import filare.cli.overlap as overlap_module
 import filare.cli.qty as qty_module
 import filare.cli.render as render
+import filare.cli.trace as trace_module
 
 from . import settings as settings_module
 
@@ -67,6 +68,7 @@ app.add_typer(interface_module.interface_app, name="interface")
 app.add_typer(interface_config_module.interface_config_app, name="interface-config")
 app.add_typer(overlap_module.overlap_app, name="overlap")
 app.add_typer(check_module.check_app, name="check")
+app.add_typer(trace_module.trace_app, name="trace")
 
 cli = app
 render_callback = render.render_callback
@@ -79,6 +81,7 @@ ex = examples_module.examples_app
 interface = interface_module.interface_app
 interface_config = interface_config_module.interface_config_app
 overlap = overlap_module.overlap_app
+trace = trace_module.trace_app
 harness = render.harness_app
 document = render.document_app
 page = render.page_app
