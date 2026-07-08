@@ -62,13 +62,8 @@ def derive_nets(
 
     nets: List[Net] = []
     for index, members in enumerate(member_lists):
-        signals = sorted(
-            {
-                pin_by_id[member].signal
-                for member in members
-                if pin_by_id[member].signal
-            }
-        )
+        member_signals = (pin_by_id[member].signal for member in members)
+        signals = sorted({signal for signal in member_signals if signal})
         nets.append(
             Net(
                 id=net_id(index),
