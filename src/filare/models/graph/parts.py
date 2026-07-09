@@ -6,6 +6,8 @@ from typing import Any, Dict, Optional
 
 from pydantic import BaseModel, ConfigDict
 
+from filare.errors import FilareModelException
+
 from .gauge import GaugeValue
 
 _EPSILON = 1e-9
@@ -35,8 +37,19 @@ class ContactPart(BaseModel):
     @classmethod
     def from_yaml_entry(cls, key: str, entry: Dict[str, Any]) -> "ContactPart":
         data = dict(entry or {})
-        gauge_min = GaugeValue.from_any(data.pop("gauge_min", None))
-        gauge_max = GaugeValue.from_any(data.pop("gauge_max", None))
+        raw_gauge_min = data.pop("gauge_min", None)
+        raw_gauge_max = data.pop("gauge_max", None)
+        gauge_min = GaugeValue.from_any(raw_gauge_min)
+        gauge_max = GaugeValue.from_any(raw_gauge_max)
+        for field, raw, parsed in (
+            ("gauge_min", raw_gauge_min, gauge_min),
+            ("gauge_max", raw_gauge_max, gauge_max),
+        ):
+            if raw is not None and parsed is None:
+                raise FilareModelException(
+                    f"contact {key!r} {field} {raw!r} has an unrecognized "
+                    "gauge unit; use mm2 or AWG"
+                )
         return cls(id=key, gauge_min=gauge_min, gauge_max=gauge_max, **data)
 
     def accepts(self, gauge: Optional[GaugeValue]) -> Optional[bool]:

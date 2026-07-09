@@ -1,3 +1,6 @@
+import pytest
+
+from filare.errors import FilareModelException
 from filare.models.graph import (
     ConnectorNode,
     ContactPart,
@@ -52,6 +55,24 @@ def test_contact_part_accepts_boundary_equal():
     assert part.accepts(GaugeValue(value=22, unit="AWG")) is True
     assert part.accepts(GaugeValue(value=16, unit="AWG")) is True
     assert part.accepts(GaugeValue(value=24, unit="AWG")) is False
+
+
+def test_contact_part_from_yaml_entry_rejects_unrecognized_gauge_unit():
+    with pytest.raises(FilareModelException):
+        ContactPart.from_yaml_entry("X", {"gauge_min": "0.25 furlong"})
+
+
+def test_contact_part_from_yaml_entry_rejects_unrecognized_gauge_max_unit():
+    with pytest.raises(FilareModelException):
+        ContactPart.from_yaml_entry("X", {"gauge_max": "0.25 furlong"})
+
+
+def test_contact_part_from_yaml_entry_accepts_valid_units():
+    mm2_part = ContactPart.from_yaml_entry("X", {"gauge_min": "0.25 mm2"})
+    assert mm2_part.gauge_min is not None and mm2_part.gauge_min.unit == "mm2"
+
+    awg_part = ContactPart.from_yaml_entry("Y", {"gauge_max": "22 AWG"})
+    assert awg_part.gauge_max is not None and awg_part.gauge_max.unit == "AWG"
 
 
 def _small_graph() -> DesignGraph:
