@@ -1,5 +1,7 @@
 """Flow helpers for titlepage and index page generation."""
 
+import contextlib
+import sys
 from pathlib import Path
 from typing import Dict, Iterable
 
@@ -7,8 +9,11 @@ from filare.errors import FilareRenderException
 from filare.parser import parse_metadata_files
 from filare.render.html import generate_titlepage
 
-try:  # WeasyPrint needs system libs (pango/gobject); keep PDF optional
-    from filare.render.pdf import generate_pdf_output
+try:  # WeasyPrint needs system libs (pango/gobject); keep PDF optional.
+    # WeasyPrint prints an import-failure banner to stdout; redirect it to
+    # stderr so it cannot corrupt machine-readable stdout (e.g. graph export).
+    with contextlib.redirect_stdout(sys.stderr):
+        from filare.render.pdf import generate_pdf_output
 except (ImportError, OSError):  # pragma: no cover
 
     def generate_pdf_output(*args, **kwargs):

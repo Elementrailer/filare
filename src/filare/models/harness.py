@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 
+import contextlib
 import logging
 import os
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence, Union
@@ -31,8 +33,11 @@ from filare.render.graphviz import (
 from filare.render.html import generate_html_output
 from filare.render.imported_svg import prepare_imported_svg
 
-try:  # WeasyPrint needs system libs (pango/gobject); keep PDF optional
-    from filare.render.pdf import generate_pdf_output
+try:  # WeasyPrint needs system libs (pango/gobject); keep PDF optional.
+    # WeasyPrint prints an import-failure banner to stdout; redirect it to
+    # stderr so it cannot corrupt machine-readable stdout (e.g. graph export).
+    with contextlib.redirect_stdout(sys.stderr):
+        from filare.render.pdf import generate_pdf_output
 except (ImportError, OSError):  # pragma: no cover
 
     def generate_pdf_output(*args, **kwargs):
