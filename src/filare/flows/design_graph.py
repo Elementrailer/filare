@@ -32,7 +32,7 @@ def _text(value: Any) -> Optional[str]:
         return None
     raw = getattr(value, "raw", None)
     if raw is not None:
-        return str(raw)
+        return str(raw) or None
     text = str(value)
     return text or None
 

@@ -1,6 +1,7 @@
 from pathlib import Path
 
-from filare.flows.design_graph import load_design_graph_from_files
+from filare.flows.design_graph import _text, load_design_graph_from_files
+from filare.models.hypertext import MultilineHypertext
 
 FIXTURE = Path(__file__).parent.parent / "fixtures" / "graph" / "motor_demo.yml"
 
@@ -67,3 +68,12 @@ def test_nets_derived_and_named():
 def test_graph_name_defaults_to_file_stem():
     graph = _graph()
     assert graph.name == "motor_demo"
+
+
+def test_text_normalizes_empty_hypertext_raw_to_none():
+    # An empty MultilineHypertext.raw ("") must normalize to None like the
+    # str(value) fallback below it does, so bare connectors get type=None
+    # rather than type="".
+    assert _text(MultilineHypertext(raw="")) is None
+    assert _text(MultilineHypertext(raw="motor")) == "motor"
+    assert _text(None) is None
