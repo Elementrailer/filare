@@ -18,6 +18,7 @@ check_app = typer.Typer(
 )
 
 _SEVERITY_RANK = {"error": 0, "warning": 1, "info": 2}
+_FAIL_ON_CHOICES = {"error", "warning", "info", "never"}
 
 
 @check_app.callback(invoke_without_command=True)
@@ -38,6 +39,12 @@ def check(
     ),
 ) -> None:
     """Build the design graph and report rule findings."""
+    if fail_on not in _FAIL_ON_CHOICES:
+        raise typer.BadParameter(
+            f"{fail_on!r} is not one of {sorted(_FAIL_ON_CHOICES)}",
+            param_hint="--fail-on",
+        )
+
     graph = load_design_graph_from_files(files)
     report = run_checks(graph)
 

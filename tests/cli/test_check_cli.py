@@ -69,6 +69,12 @@ def test_check_fail_on_never_always_zero(tmp_path):
     assert result.exit_code == 0
 
 
+def test_check_fail_on_rejects_unknown_value():
+    result = runner.invoke(cli, ["check", str(FIXTURE), "--fail-on", "bogus"])
+    assert result.exit_code == 2
+    assert result.exit_code != 0
+
+
 def test_check_json_output(tmp_path):
     result = runner.invoke(
         cli, ["check", str(_bad_gauge_yaml(tmp_path)), "--json", "--fail-on", "never"]
