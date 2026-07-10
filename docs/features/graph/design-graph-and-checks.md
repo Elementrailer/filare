@@ -32,7 +32,7 @@ harness build, exposed through three CLI commands:
 
 - Top-level `devices:` — name → `{label?, connectors: [designators]}`.
 - Top-level `contacts:` — key → `{type?, gender?, pn?, manufacturer?, mpn?,
-  supplier?, spn?, gauge_min?, gauge_max?}` (gauges accept `0.5 mm2` or
+supplier?, spn?, gauge_min?, gauge_max?}` (gauges accept `0.5 mm2` or
   `20 AWG`; min/max are by cross-section).
 - Per-connector `signals:` — list aligned with pins, or dict keyed by pin id
   or pin label.

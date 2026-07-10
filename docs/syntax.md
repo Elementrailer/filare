@@ -505,25 +505,25 @@ These optional sections feed `filare check`, `filare trace`, and
 ignored by older filare versions.
 
 ```yaml
-devices:            # what each connector plugs into / belongs to
+devices: # what each connector plugs into / belongs to
   MOTOR:
     label: Drive Motor
     connectors: [X1]
 
-contacts:           # contact/crimp part library
+contacts: # contact/crimp part library
   CR-S:
     type: crimp
     gender: socket
     pn: 1822-PWS
     manufacturer: Power Link Ltd.
-    gauge_min: 0.25 mm2   # smallest accepted wire ("28 AWG" also works)
-    gauge_max: 0.5 mm2    # largest accepted wire
+    gauge_min: 0.25 mm2 # smallest accepted wire ("28 AWG" also works)
+    gauge_max: 0.5 mm2 # largest accepted wire
 
 connectors:
   X1:
     pinlabels: [PHASE_U, PHASE_V, TEMP]
-    signals: [PHASE_U, PHASE_V, TEMP_SIG]  # or dict: {1: PHASE_U, ...}
-    contacts: CR-S                          # or list/dict per pin
+    signals: [PHASE_U, PHASE_V, TEMP_SIG] # or dict: {1: PHASE_U, ...}
+    contacts: CR-S # or list/dict per pin
 ```
 
 - `signals` names the electrical net a pin belongs to. Nets themselves are
