@@ -48,7 +48,9 @@ def test_yaml_template_path_accepts_signals_and_contacts(tmp_path):
         "cables": {"W1": {"wirecount": 2}},
         "connections": [[{"X1": [1, 2]}, {"W1": [1, 2]}, {"X2": [1, 2]}]],
     }
-    metadata = _build_metadata(tmp_path / "h.yml", yaml_data, _extra_metadata(tmp_path), "h")
+    metadata = _build_metadata(
+        tmp_path / "h.yml", yaml_data, _extra_metadata(tmp_path), "h"
+    )
     harness = build_harness_from_yaml_data(yaml_data, metadata, "h")
     assert harness.connectors["X1"].signals == {"1": "GND", "2": "P5V"}
     assert harness.connectors["X1"].contacts == {"1": "CR-A", "2": "CR-B"}

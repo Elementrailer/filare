@@ -13,7 +13,10 @@ from filare.settings import typer_kwargs
 
 check_app = typer.Typer(
     help="Run design-rule checks (contacts, gauges, connectivity) on harness YAML.",
-    context_settings={"help_option_names": ["-h", "--help"], "allow_interspersed_args": True},
+    context_settings={
+        "help_option_names": ["-h", "--help"],
+        "allow_interspersed_args": True,
+    },
     **typer_kwargs(),
 )
 
