@@ -9,11 +9,16 @@ import filare.cli.overlap as _overlap  # noqa: F401
 import filare.cli.qty as _qty  # noqa: F401
 import filare.cli.render as _render  # noqa: F401
 import filare.cli.examples as _examples  # noqa: F401
+import filare.cli.check as _check  # noqa: F401
+import filare.cli.trace as _trace  # noqa: F401
+import filare.cli.graph as _graph  # noqa: F401
 from filare.cli.main import (
     app,
+    check,
     cli,
     drawio,
     examples,
+    graph,
     interface,
     interface_config,
     metadata,
@@ -21,18 +26,22 @@ from filare.cli.main import (
     qty,
     render_callback,
     settings,
+    trace,
 )
 
 __all__ = [
     "app",
+    "check",
     "cli",
+    "drawio",
+    "examples",
+    "graph",
+    "interface",
+    "interface_config",
+    "metadata",
+    "overlap",
     "qty",
     "render_callback",
     "settings",
-    "metadata",
-    "drawio",
-    "examples",
-    "interface",
-    "interface_config",
-    "overlap",
+    "trace",
 ]

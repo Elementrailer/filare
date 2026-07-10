@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## Unreleased
+
+### Features
+
+- Add graph-native `DesignGraph` model (devices, connectors, pins, wires, contact parts, derived nets)
+- Add `filare check` design-rule command (contact gauge ranges, unconnected pins, signal conflicts; `--json`, `--fail-on`)
+- Add `filare trace net`/`filare trace nets` signal tracing commands
+- Add `filare graph export` JSON export (contract for the future interactive viewer)
+- New optional YAML: top-level `devices:`/`contacts:` sections and per-connector `signals:`/`contacts:` fields (backward compatible)
+
 ## v1.0.1 (2025-12-02)
 
 ### Bug Fixes

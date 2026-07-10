@@ -1,0 +1,46 @@
+devices:
+  MOTOR:
+    label: Drive Motor
+    connectors: [X1]
+  CONTROLLER:
+    label: Motor Controller
+    connectors: [X2]
+
+contacts:
+  CR-S:
+    type: crimp
+    gender: socket
+    pn: 1822-PWS
+    manufacturer: Power Link Ltd.
+    gauge_min: 0.25 mm2
+    gauge_max: 0.5 mm2
+
+connectors:
+  X1:
+    type: Molex KK 254
+    pinlabels: [PHASE_U, PHASE_V, TEMP]
+    signals: [PHASE_U, PHASE_V, TEMP_SIG]
+    contacts: CR-S
+  X2:
+    type: DW-09
+    pinlabels: [U, V, T, NC]
+    signals:
+      1: PHASE_U
+      2: PHASE_V
+      3: TEMP_SIG
+    contacts:
+      1: CR-S
+      2: CR-S
+      3: CR-S
+
+cables:
+  W1:
+    wirecount: 3
+    gauge: 0.34
+    colors: [RD, BU, GN]
+
+connections:
+  -
+    - X1: [1-3]
+    - W1: [1-3]
+    - X2: [1-3]

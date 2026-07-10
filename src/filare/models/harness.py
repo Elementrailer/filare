@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 
+import contextlib
 import logging
 import os
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence, Union
@@ -9,7 +11,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence, Union
 from graphviz import Graph
 
 from filare import APP_NAME, APP_URL, __version__
-from filare.errors import BomEntryHashError
+from filare.errors import BomEntryHashError, FilareRenderException
 from filare.models import colors
 from filare.models.bom import BomContent, BomEntry, BomEntryBase, BomRenderOptions
 from filare.models.cable import CableModel
@@ -30,7 +32,20 @@ from filare.render.graphviz import (
 )
 from filare.render.html import generate_html_output
 from filare.render.imported_svg import prepare_imported_svg
-from filare.render.pdf import generate_pdf_output
+
+try:  # WeasyPrint needs system libs (pango/gobject); keep PDF optional.
+    # WeasyPrint prints an import-failure banner to stdout; redirect it to
+    # stderr so it cannot corrupt machine-readable stdout (e.g. graph export).
+    with contextlib.redirect_stdout(sys.stderr):
+        from filare.render.pdf import generate_pdf_output
+except (ImportError, OSError):  # pragma: no cover
+
+    def generate_pdf_output(*args, **kwargs) -> None:
+        raise FilareRenderException(
+            "PDF output requires WeasyPrint and its system libraries"
+        )
+
+
 from filare.render.templates import get_template  # for compatibility with tests
 from filare.settings import settings
 

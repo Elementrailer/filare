@@ -7,14 +7,17 @@ from typing import Optional
 
 import typer
 
+import filare.cli.check as check_module
 import filare.cli.drawio as drawio_module
 import filare.cli.examples as examples_module
+import filare.cli.graph as graph_module
 import filare.cli.interface as interface_module
 import filare.cli.interface_config as interface_config_module
 import filare.cli.metadata as metadata_module
 import filare.cli.overlap as overlap_module
 import filare.cli.qty as qty_module
 import filare.cli.render as render
+import filare.cli.trace as trace_module
 
 from . import settings as settings_module
 
@@ -65,6 +68,9 @@ app.add_typer(examples_module.examples_app, name="ex")
 app.add_typer(interface_module.interface_app, name="interface")
 app.add_typer(interface_config_module.interface_config_app, name="interface-config")
 app.add_typer(overlap_module.overlap_app, name="overlap")
+app.add_typer(check_module.check_app, name="check")
+app.add_typer(trace_module.trace_app, name="trace")
+app.add_typer(graph_module.graph_app, name="graph")
 
 cli = app
 render_callback = render.render_callback
@@ -77,6 +83,9 @@ ex = examples_module.examples_app
 interface = interface_module.interface_app
 interface_config = interface_config_module.interface_config_app
 overlap = overlap_module.overlap_app
+trace = trace_module.trace_app
+graph = graph_module.graph_app
 harness = render.harness_app
 document = render.document_app
 page = render.page_app
+check = check_module.check_app

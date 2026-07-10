@@ -286,6 +286,10 @@ class Connector(GraphicalComponent):
     # rendering option
     show_pincount: Optional[bool] = None
     hide_disconnected_pins: bool = False
+    # per-pin semantic annotations (design graph, Phase 1); raw YAML shapes,
+    # normalized in flows/design_graph.py
+    signals: Optional[Union[list, dict]] = None
+    contacts: Optional[Union[str, list, dict]] = None
 
     ports_left: bool = True
     ports_right: bool = False
