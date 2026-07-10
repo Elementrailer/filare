@@ -23,9 +23,7 @@ def test_graph_export_stdout():
 
 def test_graph_export_to_file(tmp_path):
     out = tmp_path / "graph.json"
-    result = runner.invoke(
-        cli, ["graph", "export", str(FIXTURE), "--output", str(out)]
-    )
+    result = runner.invoke(cli, ["graph", "export", str(FIXTURE), "--output", str(out)])
     assert result.exit_code == 0, result.output
     payload = json.loads(out.read_text())
     assert payload["name"] == "motor_demo"
@@ -45,7 +43,14 @@ def test_graph_export_stdout_is_valid_json_in_fresh_process():
     while passing trivially where the libs are present.
     """
     result = subprocess.run(
-        [sys.executable, "-c", "from filare.cli import cli; cli()", "graph", "export", str(FIXTURE)],
+        [
+            sys.executable,
+            "-c",
+            "from filare.cli import cli; cli()",
+            "graph",
+            "export",
+            str(FIXTURE),
+        ],
         capture_output=True,
         text=True,
     )

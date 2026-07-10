@@ -4,7 +4,7 @@
 
 **Goal:** Add a graph-native design model (devices → connectors → cavities → wires + crimps + signals) derived from existing harness YAML, plus two new CLI commands: `filare check` (design-rule validation) and `filare trace` (net/signal tracing), and a `filare graph export` JSON dump that becomes the contract for the future interactive viewer.
 
-**Architecture:** A new read-only `DesignGraph` Pydantic model (`src/filare/models/graph/`) is built *from* the existing dataclass `Harness` plus new optional YAML sections (`devices:`, `contacts:`) and new optional per-connector fields (`signals:`, `contacts:`). Nets are derived by union-find over pins via wires and loops. A checks package (`src/filare/checks/`) runs rules over the graph. Nothing in the GraphViz/HTML render path changes; all new YAML surface is optional, so every existing input file keeps working and all golden outputs stay identical. One surgical refactor extracts a pure `build_harness_from_yaml_data()` from `build_harness_from_files()` so check/trace can build a harness without writing `.document.yaml`/hash-registry side effects.
+**Architecture:** A new read-only `DesignGraph` Pydantic model (`src/filare/models/graph/`) is built _from_ the existing dataclass `Harness` plus new optional YAML sections (`devices:`, `contacts:`) and new optional per-connector fields (`signals:`, `contacts:`). Nets are derived by union-find over pins via wires and loops. A checks package (`src/filare/checks/`) runs rules over the graph. Nothing in the GraphViz/HTML render path changes; all new YAML surface is optional, so every existing input file keeps working and all golden outputs stay identical. One surgical refactor extracts a pure `build_harness_from_yaml_data()` from `build_harness_from_files()` so check/trace can build a harness without writing `.document.yaml`/hash-registry side effects.
 
 **Tech Stack:** Python (Pydantic v2 models, dataclasses), Typer CLI, pytest + typer CliRunner, uv for all Python invocations.
 
@@ -18,30 +18,30 @@
 - New exception types, if any, derive from `FilareBaseException` (src/filare/errors.py). Phase 1 needs none — checks report findings instead of raising.
 - Commit message style follows repo history: `feat(graph): ...`, `feat(cli): ...`, `refactor(flows): ...`, `docs(graph): ...`.
 - Work on branch `feat/design-graph-phase1` created from the current worktree HEAD (which is at the `beta` tip, commit 31748a8).
-- Gauge semantics: `gauge_min` = smallest accepted conductor cross-section, `gauge_max` = largest, regardless of unit. (`gauge_min: 28 AWG` is a *smaller* wire than `gauge_max: 22 AWG`; both orders of magnitude are normalized to mm² before comparing.)
+- Gauge semantics: `gauge_min` = smallest accepted conductor cross-section, `gauge_max` = largest, regardless of unit. (`gauge_min: 28 AWG` is a _smaller_ wire than `gauge_max: 22 AWG`; both orders of magnitude are normalized to mm² before comparing.)
 
 ## New YAML surface (locked for Phase 1)
 
 ```yaml
-devices:                       # optional, top-level
+devices: # optional, top-level
   MOTOR:
-    label: Drive Motor         # optional
-    connectors: [X1]           # connector designators owned by this device
+    label: Drive Motor # optional
+    connectors: [X1] # connector designators owned by this device
 
-contacts:                      # optional, top-level: contact/crimp part library
+contacts: # optional, top-level: contact/crimp part library
   CR-S:
-    type: crimp                # optional free text
-    gender: socket             # optional free text
-    pn: 1822-PWS               # optional
-    manufacturer: Power Link Ltd.   # optional (also mpn/supplier/spn)
-    gauge_min: 0.25 mm2        # optional; "22 AWG" also accepted
+    type: crimp # optional free text
+    gender: socket # optional free text
+    pn: 1822-PWS # optional
+    manufacturer: Power Link Ltd. # optional (also mpn/supplier/spn)
+    gauge_min: 0.25 mm2 # optional; "22 AWG" also accepted
     gauge_max: 0.5 mm2
 
 connectors:
   X1:
     pinlabels: [GND, 5V, SIG]
-    signals: [GND, P5V, THROTTLE]   # optional; list aligned with pins, OR dict {pin_id: signal}
-    contacts: CR-S                  # optional; single key for all pins, OR list aligned, OR dict {pin_id: key}
+    signals: [GND, P5V, THROTTLE] # optional; list aligned with pins, OR dict {pin_id: signal}
+    contacts: CR-S # optional; single key for all pins, OR list aligned, OR dict {pin_id: key}
 ```
 
 Old filare versions ignore unknown top-level sections (`_collect_templates` in `src/filare/flows/build_harness.py:208` only reads `connectors`/`cables`/`connections`), and the new per-connector fields are added as optional model fields, so this surface is fully backward- and forward-safe.
@@ -65,11 +65,13 @@ Expected: `Switched to a new branch 'feat/design-graph-phase1'` (branching from 
 ### Task 1: Gauge normalization (`GaugeValue`)
 
 **Files:**
+
 - Create: `src/filare/models/graph/__init__.py`
 - Create: `src/filare/models/graph/gauge.py`
 - Test: `tests/models/graph/__init__.py` (empty), `tests/models/graph/test_gauge.py`
 
 **Interfaces:**
+
 - Consumes: `filare.models.numbers.NumberAndUnit` (existing; `NumberAndUnit.to_number_and_unit(inp, default_unit=...)` parses `0.34`, `"22 AWG"`, `"0.5 mm2"`).
 - Produces: `GaugeValue(value: float, unit: str)` with `GaugeValue.from_any(inp, default_unit="mm2") -> Optional[GaugeValue]`, `.to_mm2() -> float`, `str(GaugeValue)` like `"22 AWG"` / `"0.34 mm2"`. Used by Tasks 2, 6, 7.
 
@@ -221,6 +223,7 @@ git commit -m "feat(graph): add GaugeValue normalization (mm2/AWG)"
 ### Task 2: Graph document model (ids, parts, nodes, container)
 
 **Files:**
+
 - Create: `src/filare/models/graph/ids.py`
 - Create: `src/filare/models/graph/parts.py`
 - Create: `src/filare/models/graph/document.py`
@@ -228,6 +231,7 @@ git commit -m "feat(graph): add GaugeValue normalization (mm2/AWG)"
 - Test: `tests/models/graph/test_document.py`
 
 **Interfaces:**
+
 - Consumes: `GaugeValue` from Task 1.
 - Produces (used by Tasks 5–10):
   - `ids.py`: `device_id(name)->str` (`"device:MOTOR"`), `connector_id(designator)` (`"connector:X1"`), `pin_id(designator, pin)` (`"pin:X1.1"`), `wire_id(cable, key)` (`"wire:W1.w1"`), `net_id(index)` (`"net:0"`).
@@ -590,10 +594,12 @@ git commit -m "feat(graph): add design-graph document model, ids, and contact pa
 ### Task 3: Extract pure `build_harness_from_yaml_data()` (no filesystem side effects)
 
 **Files:**
+
 - Modify: `src/filare/flows/build_harness.py` (extract lines 389–513 of the current file — the block in `build_harness_from_files` from `harness = Harness(...)` through `harness.populate_bom()` — into a new function)
 - Test: `tests/flows/test_build_harness_from_yaml_data.py`
 
 **Interfaces:**
+
 - Consumes: existing private helpers `_resolve_diagram_svg`, `_collect_templates`, `_normalize_connection_set`, `get_page_options`, `get_page_notes` (all already in `build_harness.py`).
 - Produces: `build_harness_from_yaml_data(yaml_data: Dict[str, Any], metadata: Metadata, output_name: str, image_paths: Optional[Sequence[Path]] = None, shared_bom: Optional[Dict] = None, connector_view: str = "detailed") -> Harness` — used by Task 6's loader. `build_harness_from_files` behavior must be unchanged.
 
@@ -808,11 +814,13 @@ git commit -m "refactor(flows): extract pure build_harness_from_yaml_data"
 ### Task 4: `signals`/`contacts` fields on ConnectorModel and Connector dataclass
 
 **Files:**
+
 - Modify: `src/filare/models/connector.py` (`ConnectorModel`, ~line 216–222 field block and `to_connector()` ~line 291)
 - Modify: `src/filare/models/dataclasses.py` (`Connector` dataclass, after `hide_disconnected_pins` at line 288)
 - Test: `tests/models/test_connector_signals_contacts.py`
 
 **Interfaces:**
+
 - Consumes: nothing new.
 - Produces: `ConnectorModel.signals: Optional[Union[List[Any], Dict[Any, Any]]]`, `ConnectorModel.contacts: Optional[Union[str, List[Any], Dict[Any, Any]]]`, threaded into the `Connector` dataclass as same-named raw fields (`connector.signals`, `connector.contacts`) — read by the Task 6 builder. YAML connectors defined with these keys must build through BOTH paths: the template-dict path (`harness.add_connector(designator=..., **attribs)` → `Connector(**kwargs)`) and the model path (`ConnectorModel(...).to_connector()`).
 
@@ -911,11 +919,13 @@ git commit -m "feat(models): optional per-pin signals/contacts on connectors"
 ### Task 5: Net derivation (`nets.py`)
 
 **Files:**
+
 - Create: `src/filare/models/graph/nets.py`
 - Modify: `src/filare/models/graph/__init__.py` (export `derive_nets`)
 - Test: `tests/models/graph/test_nets.py`
 
 **Interfaces:**
+
 - Consumes: `DesignGraph`, `Net`, `net_id` from Task 2.
 - Produces: `derive_nets(graph: DesignGraph, extra_links: Sequence[Tuple[str, str]] = ()) -> List[Net]` — unions pins across each `WireEdge.pins` and each `extra_links` pair (used for connector loops; later, mates), builds `Net` objects with deterministic ids/ordering, stamps `pin.net` and `wire.net`, sets `graph.nets`, and returns the nets. Pins with no wires and no links get `pin.net = None` and are not part of any net. Net `name` = the single signal name if exactly one distinct signal exists among member pins, else the alphabetically first signal, else None.
 
@@ -1145,11 +1155,13 @@ git commit -m "feat(graph): derive nets via union-find over wires and loops"
 ### Task 6: Graph builder flow (`flows/design_graph.py`) + shared fixture
 
 **Files:**
+
 - Create: `src/filare/flows/design_graph.py`
 - Create: `tests/fixtures/graph/motor_demo.yml`
 - Test: `tests/flows/test_design_graph.py`
 
 **Interfaces:**
+
 - Consumes: `build_harness_from_yaml_data`, `_build_metadata` (Task 3), `DesignGraph` family (Task 2), `derive_nets` (Task 5), `connector.signals`/`connector.contacts` (Task 4), existing `parse_concat_merge_files` from `filare.parser` and `WireClass` from `filare.models.dataclasses`.
 - Produces:
   - `build_design_graph(harness: Harness, yaml_data: Optional[Dict[str, Any]] = None, name: str = "") -> DesignGraph`
@@ -1203,8 +1215,7 @@ cables:
     colors: [RD, BU, GN]
 
 connections:
-  -
-    - X1: [1-3]
+  - - X1: [1-3]
     - W1: [1-3]
     - X2: [1-3]
 ```
@@ -1519,6 +1530,7 @@ git commit -m "feat(flows): build DesignGraph from harness + devices/contacts YA
 ### Task 7: Checks package (`src/filare/checks/`)
 
 **Files:**
+
 - Create: `src/filare/checks/__init__.py`
 - Create: `src/filare/checks/models.py`
 - Create: `src/filare/checks/checks.py`
@@ -1526,6 +1538,7 @@ git commit -m "feat(flows): build DesignGraph from harness + devices/contacts YA
 - Test: `tests/checks/__init__.py` (empty), `tests/checks/test_checks.py`
 
 **Interfaces:**
+
 - Consumes: `DesignGraph`, `ContactPart`, `GaugeValue`, `derive_nets` from Tasks 2/5.
 - Produces (used by Task 8):
   - `Severity` (str enum: `ERROR`/`WARNING`/`INFO` with values `"error"`/`"warning"`/`"info"`), `Finding(check, severity, message, subjects)`, `CheckReport(findings)` with `.count(severity) -> int` and `.ok -> bool` (no errors).
@@ -1972,11 +1985,13 @@ git commit -m "feat(checks): design-rule checks and runner over the design graph
 ### Task 8: `filare check` CLI
 
 **Files:**
+
 - Create: `src/filare/cli/check.py`
 - Modify: `src/filare/cli/main.py` (import + `add_typer` + module attribute, following the existing pattern at lines 10–19, 46–67, 69–82)
 - Test: `tests/cli/test_check_cli.py`
 
 **Interfaces:**
+
 - Consumes: `load_design_graph_from_files` (Task 6), `run_checks`/`Severity` (Task 7), `typer_kwargs` from `filare.settings`.
 - Produces: `filare check FILES... [--json] [--fail-on error|warning|info|never]`. Text mode prints one line per finding (`ERROR    [contact-gauge] message`) plus a summary line; exit code 1 when findings at or above `--fail-on` severity exist (default `error`). `--json` prints the `CheckReport` as JSON.
 
@@ -2144,6 +2159,7 @@ app = check_app
 ```
 
 In `src/filare/cli/main.py`:
+
 - add the import after line 10 (`import filare.cli.drawio as drawio_module`):
 
 ```python
@@ -2179,11 +2195,13 @@ git commit -m "feat(cli): add filare check design-rule command"
 ### Task 9: `filare trace` CLI
 
 **Files:**
+
 - Create: `src/filare/cli/trace.py`
 - Modify: `src/filare/cli/main.py` (same pattern as Task 8)
 - Test: `tests/cli/test_trace_cli.py`
 
 **Interfaces:**
+
 - Consumes: `load_design_graph_from_files` (Task 6), graph model (Task 2).
 - Produces:
   - `filare trace net QUERY FILES... [--json]` — QUERY matches a net name, any signal name, a member pin's label, a `CONNECTOR.PIN` reference (e.g. `X1.3`), or a full pin id. Prints each matching net with device-qualified pins and traversed wires. Exit 1 when nothing matches.
@@ -2392,11 +2410,13 @@ git commit -m "feat(cli): add filare trace net/nets commands"
 ### Task 10: `filare graph export` CLI (viewer contract)
 
 **Files:**
+
 - Create: `src/filare/cli/graph.py`
 - Modify: `src/filare/cli/main.py` (same pattern as Task 8)
 - Test: `tests/cli/test_graph_cli.py`
 
 **Interfaces:**
+
 - Consumes: `load_design_graph_from_files` (Task 6).
 - Produces: `filare graph export FILES... [-o/--output PATH]` — dumps the full `DesignGraph` JSON (the future viewer's input contract) to stdout or a file.
 
@@ -2516,6 +2536,7 @@ git commit -m "feat(cli): add filare graph export (DesignGraph JSON)"
 ### Task 11: Docs (feature doc, syntax docs, changelog) + full verification
 
 **Files:**
+
 - Create: `docs/features/graph/design-graph-and-checks.md`
 - Modify: `docs/syntax.md` (append a new section at the end of the file)
 - Modify: `CHANGELOG.md` (add entries under the unreleased/newest section — read the file first and match its existing heading style)
@@ -2561,7 +2582,7 @@ harness build, exposed through three CLI commands:
 
 - Top-level `devices:` — name → `{label?, connectors: [designators]}`.
 - Top-level `contacts:` — key → `{type?, gender?, pn?, manufacturer?, mpn?,
-  supplier?, spn?, gauge_min?, gauge_max?}` (gauges accept `0.5 mm2` or
+supplier?, spn?, gauge_min?, gauge_max?}` (gauges accept `0.5 mm2` or
   `20 AWG`; min/max are by cross-section).
 - Per-connector `signals:` — list aligned with pins, or dict keyed by pin id
   or pin label.
@@ -2592,7 +2613,7 @@ harness build, exposed through three CLI commands:
 
 Append to the end of `docs/syntax.md`:
 
-```markdown
+````markdown
 ## Devices, contacts, and signals (design graph)
 
 These optional sections feed `filare check`, `filare trace`, and
@@ -2600,26 +2621,27 @@ These optional sections feed `filare check`, `filare trace`, and
 ignored by older filare versions.
 
 ```yaml
-devices:            # what each connector plugs into / belongs to
+devices: # what each connector plugs into / belongs to
   MOTOR:
     label: Drive Motor
     connectors: [X1]
 
-contacts:           # contact/crimp part library
+contacts: # contact/crimp part library
   CR-S:
     type: crimp
     gender: socket
     pn: 1822-PWS
     manufacturer: Power Link Ltd.
-    gauge_min: 0.25 mm2   # smallest accepted wire ("28 AWG" also works)
-    gauge_max: 0.5 mm2    # largest accepted wire
+    gauge_min: 0.25 mm2 # smallest accepted wire ("28 AWG" also works)
+    gauge_max: 0.5 mm2 # largest accepted wire
 
 connectors:
   X1:
     pinlabels: [PHASE_U, PHASE_V, TEMP]
-    signals: [PHASE_U, PHASE_V, TEMP_SIG]  # or dict: {1: PHASE_U, ...}
-    contacts: CR-S                          # or list/dict per pin
+    signals: [PHASE_U, PHASE_V, TEMP_SIG] # or dict: {1: PHASE_U, ...}
+    contacts: CR-S # or list/dict per pin
 ```
+````
 
 - `signals` names the electrical net a pin belongs to. Nets themselves are
   derived from the physical connections; signal names label them, and
@@ -2627,7 +2649,8 @@ connectors:
   appears on disconnected nets.
 - `contacts` references a `contacts:` library key per pin; `filare check`
   errors when an attached wire's gauge is outside the contact's range.
-```
+
+````
 
 (Note: the fenced YAML block above nests inside the markdown snippet — when editing the real file, keep the outer fence out and paste the section content directly.)
 
@@ -2641,7 +2664,7 @@ Read `CHANGELOG.md` first; add these bullets under the current unreleased/topmos
 - Add `filare trace net`/`filare trace nets` signal tracing commands
 - Add `filare graph export` JSON export (contract for the future interactive viewer)
 - New optional YAML: top-level `devices:`/`contacts:` sections and per-connector `signals:`/`contacts:` fields (backward compatible)
-```
+````
 
 - [ ] **Step 4: Full verification**
 

@@ -66,9 +66,7 @@ def build_design_graph(
     name: str = "",
 ) -> DesignGraph:
     yaml_data = yaml_data or {}
-    graph = DesignGraph(
-        name=name or getattr(harness.metadata, "output_name", "") or ""
-    )
+    graph = DesignGraph(name=name or getattr(harness.metadata, "output_name", "") or "")
 
     for key, entry in (yaml_data.get("contacts") or {}).items():
         graph.contacts[str(key)] = ContactPart.from_yaml_entry(str(key), entry or {})
