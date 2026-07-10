@@ -187,7 +187,13 @@ def set_dot_basics(dot, options):
         bgcolor=bgcolor.html,
         nodesep="0.33",
         fontname=options.fontname,
-        splines="polyline",
+        # Wires are drawn as GraphViz colorlist edges (e.g. black:red:black) whose
+        # parallel strokes give each wire its outline. Anchoring an edge to a named
+        # port pins every stroke to one point, so with "polyline" the strokes
+        # converge at both pins and bow apart mid-span -- the wire renders as a
+        # stretched oval. "spline" lets GraphViz offset the endpoints, keeping the
+        # strokes parallel so the wire holds a constant thickness end to end.
+        splines="spline",
     )
     dot.attr(
         "node",
